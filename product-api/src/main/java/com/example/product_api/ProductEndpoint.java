@@ -5,10 +5,13 @@ import org.springframework.ws.server.endpoint.annotation.PayloadRoot;
 import org.springframework.ws.server.endpoint.annotation.RequestPayload;
 import org.springframework.ws.server.endpoint.annotation.ResponsePayload;
 
+import com.theaemmaven.store.GetProductRequest;
+import com.theaemmaven.store.GetProductResponse;
 import com.theaemmaven.store.Product;
-import com.theaemmaven.store.ProductDetailsRequest;
-import com.theaemmaven.store.ProductDetailsResponse;
 
+import lombok.AllArgsConstructor;
+
+@AllArgsConstructor
 @Endpoint
 public class ProductEndpoint {
 
@@ -16,24 +19,20 @@ public class ProductEndpoint {
 
     private static final String NAMESPACE_URI = "http://www.theaemmaven.com/store";
 
-    ProductEndpoint(ProductApiApplication productApiApplication) {
-        this.productApiApplication = productApiApplication;
-    }
-
-    @PayloadRoot(namespace = NAMESPACE_URI, localPart = "ProductDetailsRequest")
+    @PayloadRoot(namespace = NAMESPACE_URI, localPart = "GetProductRequest")
     @ResponsePayload
-    public ProductDetailsResponse getProduct(@RequestPayload ProductDetailsRequest request) {
+    public GetProductResponse getProduct(@RequestPayload GetProductRequest request) {
 
-        var product = new Product() {
+        return new GetProductResponse() {
             {
-                var name = request.getName();
-                setName(name);
-                setSku(String.format("P-%s", name));
+                setProduct(new Product() {
+                    {
+                        var name = request.getSku();
+                        setSku(sku);
+                        setName(String.format("My Product (%s)", name));
+                    }
+                });
             }
         };
-
-        var response = new ProductDetailsResponse();
-        response.setProduct(product);
-        return response;
     }
 }
