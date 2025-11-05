@@ -27,9 +27,9 @@ public class ProductEndpoint {
             {
                 setProduct(new Product() {
                     {
-                        var name = request.getSku();
+                        var sku = request.getSku();
                         setSku(sku);
-                        setName(String.format("My Product (%s)", name));
+                        setName(String.format("My Product (%s)", sku));
                     }
                 });
             }

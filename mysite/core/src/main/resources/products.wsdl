@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+    xmlns:sch="http://www.theaemmaven.com/store"
+    xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/"
+    xmlns:tns="http://www.theaemmaven.com/store"
+    targetNamespace="http://www.theaemmaven.com/store">
+    <wsdl:types>
+        <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified"
+            targetNamespace="http://www.theaemmaven.com/store">
+
+            <xs:element name="GetProductRequest">
+                <xs:complexType>
+                    <xs:sequence>
+                        <xs:element name="sku" type="xs:string" />
+                    </xs:sequence>
+                </xs:complexType>
+            </xs:element>
+
+            <xs:element name="GetProductResponse">
+                <xs:complexType>
+                    <xs:sequence>
+                        <xs:element name="Product" type="tns:Product" />
+                    </xs:sequence>
+                </xs:complexType>
+            </xs:element>
+
+            <xs:complexType name="Product">
+                <xs:sequence>
+                    <xs:element name="name" type="xs:string" />
+                    <xs:element name="sku" type="xs:string" />
+                </xs:sequence>
+            </xs:complexType>
+
+        </xs:schema>
+    </wsdl:types>
+    <wsdl:message name="GetProductRequest">
+        <wsdl:part element="tns:GetProductRequest" name="GetProductRequest">
+        </wsdl:part>
+    </wsdl:message>
+    <wsdl:message name="GetProductResponse">
+        <wsdl:part element="tns:GetProductResponse" name="GetProductResponse">
+        </wsdl:part>
+    </wsdl:message>
+    <wsdl:portType name="ProductsPort">
+        <wsdl:operation name="GetProduct">
+            <wsdl:input message="tns:GetProductRequest" name="GetProductRequest">
+            </wsdl:input>
+            <wsdl:output message="tns:GetProductResponse" name="GetProductResponse">
+            </wsdl:output>
+        </wsdl:operation>
+    </wsdl:portType>
+    <wsdl:binding name="ProductsPortSoap12" type="tns:ProductsPort">
+        <soap12:binding style="document" transport="http://schemas.xmlsoap.org/soap/http" />
+        <wsdl:operation name="GetProduct">
+            <soap12:operation soapAction="" />
+            <wsdl:input name="GetProductRequest">
+                <soap12:body use="literal" />
+            </wsdl:input>
+            <wsdl:output name="GetProductResponse">
+                <soap12:body use="literal" />
+            </wsdl:output>
+        </wsdl:operation>
+    </wsdl:binding>
+    <wsdl:service name="ProductsPortService">
+        <wsdl:port binding="tns:ProductsPortSoap12" name="ProductsPortSoap12">
+            <soap12:address location="http://localhost:8080/service/products" />
+        </wsdl:port>
+    </wsdl:service>
+</wsdl:definitions>

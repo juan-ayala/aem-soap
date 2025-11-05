@@ -14,7 +14,8 @@
  |  See the License for the specific language governing permissions and
  |  limitations under the License.
 -->
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
@@ -26,6 +27,9 @@
     <artifactId>mysite.core</artifactId>
     <name>My Site - Core</name>
     <description>Core bundle for My Site</description>
+    <properties>
+        <cxf.version>3.6.8</cxf.version>
+    </properties>
     <build>
         <plugins>
             <plugin>
@@ -43,8 +47,24 @@
                         </goals>
                         <configuration>
                             <bnd><![CDATA[
-Import-Package: javax.annotation;version=0.0.0,*
-                                ]]></bnd>
+Import-Package: !sun.misc, \
+                javax.annotation;version=0.0.0,*
+-includeresource: xmlschema-core-*.jar;lib:=true, \
+                  cxf-core-*.jar;lib:=true, \
+                  wsdl4j-*.jar;lib:=true, \
+                  cxf-rt-wsdl-*.jar;lib:=true, \
+                  cxf-rt-bindings-soap-*.jar;lib:=true, \
+                  cxf-rt-bindings-xml-*.jar;lib:=true, \
+                  cxf-rt-databinding-jaxb-*.jar;lib:=true, \
+                  cxf-rt-frontend-simple-*.jar;lib:=true, \
+                  cxf-rt-transports-http-*.jar;lib:=true, \
+                  cxf-rt-frontend-jaxws-*.jar;lib:=true, \
+                  neethi-*.jar;lib:=true, \
+                  cxf-rt-ws-policy-*.jar;lib:=true, \
+                  cxf-rt-ws-addr-*.jar;lib:=true, \
+                  stax2-api-*.jar;lib:=true, \
+                  woodstox-core-*.jar;lib:=true
+                    ]]></bnd>
                         </configuration>
                     </execution>
                 </executions>
@@ -77,6 +97,28 @@ Import-Package: javax.annotation;version=0.0.0,*
                     </archive>
                 </configuration>
             </plugin>
+            <plugin>
+                <groupId>org.apache.cxf</groupId>
+                <artifactId>cxf-codegen-plugin</artifactId>
+                <version>${cxf.version}</version>
+                <executions>
+                    <execution>
+                        <id>generate-sources</id>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>wsdl2java</goal>
+                        </goals>
+                        <configuration>
+                            <wsdlOptions>
+                                <wsdlOption>
+                                    <wsdl>${basedir}/src/main/resources/products.wsdl</wsdl>
+                                    <wsdlLocation>classpath:/products.wsdl</wsdlLocation>
+                                </wsdlOption>
+                            </wsdlOptions>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
         </plugins>
     </build>
 
@@ -96,6 +138,17 @@ Import-Package: javax.annotation;version=0.0.0,*
             <scope>test</scope>
         </dependency>
 
+        <!-- CFX -->
+        <dependency>
+            <groupId>org.apache.cxf</groupId>
+            <artifactId>cxf-rt-frontend-jaxws</artifactId>
+            <version>${cxf.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.cxf</groupId>
+            <artifactId>cxf-rt-transports-http</artifactId>
+            <version>${cxf.version}</version>
+        </dependency>
 
         <!-- Testing -->
         <dependency>
@@ -111,11 +164,6 @@ Import-Package: javax.annotation;version=0.0.0,*
         <dependency>
             <groupId>org.mockito</groupId>
             <artifactId>mockito-junit-jupiter</artifactId>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>junit-addons</groupId>
-            <artifactId>junit-addons</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>

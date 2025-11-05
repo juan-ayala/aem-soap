@@ -2,6 +2,13 @@
     "configurations": [
         {
             "type": "java",
+            "name": "Debug - AEM Author",
+            "request": "attach",
+            "hostName": "localhost",
+            "port": "34502"
+        },
+        {
+            "type": "java",
             "name": "Spring Boot-ProductApiApplication<product-api>",
             "request": "launch",
             "cwd": "${workspaceFolder}",

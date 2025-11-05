@@ -1,0 +1,49 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Maven Build Core",
+			"type": "shell",
+			"problemMatcher": [],
+			"group": {
+				"kind": "build"
+			},
+			"icon": {
+				"light": "resources/maven.svg",
+				"dark": "resources/maven.svg"
+			},
+			"options": {
+				"cwd": "${workspaceFolder}/mysite/core"
+			},
+			"command": "mvn",
+			"args": [
+				"clean",
+				"install",
+				"-D maven.test.skip=true",
+				"-P autoInstallBundle"
+			]
+		},
+		{
+			"label": "Maven Build Single Package",
+			"type": "shell",
+			"problemMatcher": [],
+			"group": {
+				"kind": "build"
+			},
+			"icon": {
+				"light": "resources/maven.svg",
+				"dark": "resources/maven.svg"
+			},
+			"options": {
+				"cwd": "${workspaceFolder}/mysite"
+			},
+			"command": "mvn",
+			"args": [
+				"clean",
+				"install",
+				"-D maven.test.skip=true",
+				"-P autoInstallSinglePackage"
+			]
+		}
+	]
+}

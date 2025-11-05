@@ -16,13 +16,20 @@
 package com.mysite.core.servlets;
 
 import com.day.cq.commons.jcr.JcrConstants;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.theaemmaven.store.GetProductRequest;
+import com.theaemmaven.store.Product;
+import com.theaemmaven.store.ProductsPortService;
+
+import org.apache.cxf.frontend.ClientProxy;
+import org.apache.cxf.message.Message;
 import org.apache.sling.api.SlingHttpServletRequest;
 import org.apache.sling.api.SlingHttpServletResponse;
-import org.apache.sling.api.resource.Resource;
 import org.apache.sling.api.servlets.HttpConstants;
 import org.apache.sling.api.servlets.SlingAllMethodsServlet;
 import org.apache.sling.api.servlets.SlingSafeMethodsServlet;
 import org.apache.sling.servlets.annotations.SlingServletResourceTypes;
+import org.apache.sling.servlets.post.JSONResponse;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.propertytypes.ServiceDescription;
 
@@ -37,20 +44,37 @@ import java.io.IOException;
  * idempotent. For write operations use the {@link SlingAllMethodsServlet}.
  */
 @Component(service = { Servlet.class })
-@SlingServletResourceTypes(
-        resourceTypes="mysite/components/page",
-        methods=HttpConstants.METHOD_GET,
-        extensions="txt")
+@SlingServletResourceTypes(resourceTypes = "mysite/components/page", methods = HttpConstants.METHOD_GET, extensions = "txt")
 @ServiceDescription("Simple Demo Servlet")
 public class SimpleServlet extends SlingSafeMethodsServlet {
 
-    private static final long serialVersionUID = 1L;
+        private static final long serialVersionUID = 1L;
 
-    @Override
-    protected void doGet(final SlingHttpServletRequest req,
-            final SlingHttpServletResponse resp) throws ServletException, IOException {
-        final Resource resource = req.getResource();
-        resp.setContentType("text/plain");
-        resp.getWriter().write("Title = " + resource.getValueMap().get(JcrConstants.JCR_TITLE));
-    }
+        @Override
+        protected void doGet(final SlingHttpServletRequest req,
+                        final SlingHttpServletResponse resp) throws ServletException, IOException {
+
+                resp.setContentType(JSONResponse.RESPONSE_CONTENT_TYPE);
+                var product = getProduct("my-product-123");
+                new ObjectMapper().writeValue(resp.getOutputStream(), product);
+
+        }
+
+        private Product getProduct(final String sku) {
+
+                // final var wsdl = this.getClass().getResource("/products.wsdl");
+                final var port = new ProductsPortService(/* wsdl */)
+                                .getProductsPortSoap12();
+
+                final var clientContext = ClientProxy
+                                .getClient(port)
+                                .getRequestContext();
+                clientContext
+                                .put(Message.ENDPOINT_ADDRESS, "http://localhost:8080/service/products");
+
+                final var productRequest = new GetProductRequest();
+                productRequest.setSku(sku);
+                final var productResponse = port.getProduct(productRequest);
+                return productResponse.getProduct();
+        }
 }

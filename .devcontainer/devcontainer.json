@@ -21,12 +21,13 @@
     // 👇 Features to add to the Dev Container. More info: https://containers.dev/implementors/features.
     "features": {
         "ghcr.io/phil-bell/devcontainer-features/antigen:1": {
-            "theme": "robbyrussel",
+            "theme": "spaceship-prompt/spaceship-prompt",
             "bundles": [
                 "zsh-users/zsh-syntax-highlighting",
                 "zsh-users/zsh-autosuggestions"
             ]
         },
+        "ghcr.io/devcontainers-extra/features/snyk-cli:1": {},
         "ghcr.io/devcontainers/features/node:1": {
             "version": "12.22.7"
         },
